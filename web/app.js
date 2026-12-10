@@ -709,7 +709,19 @@ async function loadDetail(id, selected) {
   const selectedPassage = item.passages.find((passage) => passage.number === selected);
   if (item.task_result) {
     const report = node("div");
-    panel.replaceChildren(heading, report);
+    const removeResult = button("AI 결과 삭제", attempt(async () => {
+      if (!confirm("이 AI 결과를 삭제할까요? 원본 자료는 그대로 보관됩니다.")) return;
+      removeResult.disabled = true;
+      try {
+        await write("items/" + id, "DELETE");
+        switchView("library");
+        await refresh();
+      } finally {
+        removeResult.disabled = false;
+      }
+    }));
+    actions.append(removeResult);
+    panel.replaceChildren(heading, actions, report);
     renderTaskResult(item.task_result.task, item.task_result, report);
     const recommendation = recommendationCard(item);
     if (recommendation) panel.append(recommendation);
