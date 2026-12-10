@@ -97,6 +97,20 @@ class RedesignTests(unittest.TestCase):
         self.assertEqual(len(self.ai.answers), 3)
         self.assertEqual(len(self.library.search("테스트 응답", kind="AI 결과")), 3)
 
+    def test_deleting_each_ai_result_keeps_source_and_other_results(self):
+        source = self.add("original")
+        jobs = []
+        for task in ("key_points", "quiz", "assignment", "custom"):
+            job = uuid4().hex
+            self.library.run_task(task, [source], extra="원문을 설명해 주세요.", job_id=job)
+            jobs.append(job)
+
+        for index, job in enumerate(jobs):
+            self.library.delete(job)
+            self.assertEqual({item["id"] for item in self.library.search(kind="AI 결과")},
+                             set(jobs[index + 1:]))
+            self.assertEqual(self.library.original(source), b"original")
+
     def test_empty_upload_reason_and_korean_text_encodings(self):
         item_id, _ = self.library.add("empty.txt", b"", allow_empty=True)
         self.library.process(item_id)

@@ -25,3 +25,12 @@ export function cloudColor(categoryId, itemId = "") {
   const value = hash(itemId);
   return `hsl(${(hue + value % 81 - 40 + 360) % 360}, ${56 + value % 21}%, ${70 + value % 12}%)`;
 }
+
+export function shelfColumns(width) {
+  return Math.max(1, Math.min(5, Math.floor((width + 12) / 156)));
+}
+
+export function shelfRows(items, columns) {
+  return Array.from({ length: Math.ceil(items.length / columns) },
+    (_, row) => items.slice(row * columns, (row + 1) * columns));
+}

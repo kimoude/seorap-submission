@@ -135,6 +135,16 @@ def handler(library, static, session=None, *, remote_origin=None, remote_user=No
                     return self.json({"error": "OpenAI 서버 응답을 받지 못했습니다. 연결을 확인하고 다시 시도하세요."}, 502)
             if method == "GET" and path == "/api/items":
                 return self.json(library.search(param("q")[:300], param("category"), param("kind")))
+            if method == "POST" and path == "/api/exports/pdf":
+                from .pdf_export import task_pdf
+                data = self.object()
+                title, text = data.get("title"), data.get("text")
+                if (not isinstance(title, str) or not 1 <= len(title.strip()) <= 120
+                        or not isinstance(text, str) or not 1 <= len(text.strip()) <= 200_000):
+                    return self.json({"error": "PDF로 저장할 제목과 본문을 확인하세요."}, 400)
+                return self.send(task_pdf(title, text), kind="application/pdf",
+                                 headers={"Content-Disposition": "attachment; filename*=UTF-8''" +
+                                          quote(title + ".pdf", safe="")})
             if method == "POST" and path == "/api/files":
                 item_id, created = library.add(param("name"), self.read(MAX_FILE, allow_empty=True),
                                                local_only=param("external") != "1", allow_empty=True)

@@ -1,4 +1,4 @@
-import { newestPage, cloudColor, reviewDue } from "/presentation.js";
+import { newestPage, cloudColor, shelfColumns, shelfRows, reviewDue } from "/presentation.js";
 import { relationships, place, mountFlat } from "/graph.js";
 
 const $ = (id) => document.getElementById(id);
@@ -87,15 +87,33 @@ function styleCover(cover, item) {
   cover.append(artwork);
 }
 
-function fileShelves(rows) {
-  const shelves = [];
-  for (let index = 0; index < rows.length; index += 5) {
+const shelfWidths = new WeakMap();
+
+function fileShelves(rows, container) {
+  const columns = shelfWidths.get(container) ?? 5;
+  return shelfRows(rows, columns).map((entries) => {
     const shelf = node("div", "", "file-shelf");
-    shelf.append(...rows.slice(index, index + 5));
-    shelves.push(shelf);
-  }
-  return shelves;
+    shelf.append(...entries);
+    return shelf;
+  });
 }
+
+const shelfObserver = new ResizeObserver((entries) => {
+  for (const { target, contentRect } of entries) {
+    if (!contentRect.width) continue;
+    const columns = shelfColumns(contentRect.width);
+    if (shelfWidths.get(target) === columns) continue;
+    shelfWidths.set(target, columns);
+    target.style.setProperty("--shelf-columns", columns);
+    const rows = [...target.querySelectorAll(":scope > .file-shelf > *")];
+    if (rows.length) {
+      const focused = target.contains(document.activeElement) ? document.activeElement : null;
+      target.replaceChildren(...fileShelves(rows, target));
+      focused?.focus({ preventScroll: true });
+    }
+  }
+});
+for (const id of ["results", "processing-list"]) shelfObserver.observe($(id));
 
 function renderProcessing() {
   const items = state.all.filter((item) => processingGroup(item) === "attention");
@@ -130,7 +148,7 @@ function renderProcessing() {
     row.append(info, progress, actions);
     return row;
   });
-  $("processing-list").replaceChildren(...(rows.length ? fileShelves(rows) : [node("p", "확인이 필요한 자료가 없습니다.", "processing-empty")]));
+  $("processing-list").replaceChildren(...(rows.length ? fileShelves(rows, $("processing-list")) : [node("p", "확인이 필요한 자료가 없습니다.", "processing-empty")]));
 }
 
 function recommendationCard(item) {
@@ -309,7 +327,7 @@ function renderList() {
     }
     return row;
   });
-  $("results").replaceChildren(...fileShelves(covers));
+  $("results").replaceChildren(...fileShelves(covers, $("results")));
 }
 const views = ["home", "library", "tasks", "map", "processing"];
 const headings = {
@@ -436,12 +454,14 @@ function renderTasks() {
     const cover = button("", attempt(() => detail(item.id)), "shelf-cover");
     styleCover(cover, item);
     cover.append(node("span", item.kind, "type-badge"), node("strong", item.title, "cover-copy"));
+    cover.title = item.title;
     row.append(cover);
+    const status = node("div", "", "selection-status");
     if (item.status !== "ready") {
-      row.append(node("small", "사용할 본문이 아직 없습니다."));
+      status.append(node("small", "사용할 본문이 아직 없습니다."));
     }
     if (item.local_only) {
-      row.append(node("small", "외부 AI 처리 허용이 필요합니다."),
+      status.append(node("small", "외부 AI 처리 허용이 필요합니다."),
         button("이 자료 허용", attempt(async () => {
           if (!confirm("선택한 자료의 본문을 ChatGPT에 보내 처리하도록 허용할까요?")) return;
           await write("items/" + item.id, "PATCH", { local_only: false });
@@ -452,7 +472,7 @@ function renderTasks() {
       state.selection.delete(item.id);
       updateSelectionAction();
       renderTasks();
-    }));
+    }, "selection-remove"), status);
     return row;
   }));
   $("task-settings").hidden = state.external;
@@ -513,55 +533,46 @@ function citeLabel(source) {
   return `[${source.position}] ${source.title}${source.location ? " · " + source.location : ""}`;
 }
 
-function saveTaskText(title, answer, sources) {
+function taskExportText(answer, sources) {
   const readable = answer.replace(/^\s*#{1,6} +/gm, "")
     .replace(/\*\*([^*]+)\*\*|__([^_]+)__|`([^`]+)`/g, (_, bold, underline, code) => bold ?? underline ?? code);
   const references = sources.map((source) => citeLabel(source) + "\n" + source.text).join("\n\n");
-  const text = [title, readable.trim(), references && "참고 자료\n" + references].filter(Boolean).join("\n\n");
-  const url = URL.createObjectURL(new Blob(["\ufeff", text.replace(/\r?\n/g, "\r\n"), "\r\n"], {
-    type: "text/plain;charset=utf-8",
-  }));
+  return [readable.trim(), references && "참고 자료\n" + references].filter(Boolean).join("\n\n");
+}
+
+function downloadFile(filename, blob) {
+  const url = URL.createObjectURL(blob);
   const link = node("a");
   link.href = url;
-  link.download = title + ".txt";
+  link.download = filename;
   document.body.append(link);
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-function printTaskResult(title, answer, sources) {
-  document.getElementById("print-task-result")?.remove();
-  const report = node("article");
-  report.id = "print-task-result";
-  report.append(node("h1", title), formatTaskAnswer(answer));
-  if (sources.length) {
-    const citations = node("section", "", "print-sources");
-    citations.append(node("h2", "참고 자료"));
-    for (const source of sources) {
-      const entry = node("section", "", "print-source");
-      entry.append(node("h3", citeLabel(source)), node("p", source.text));
-      citations.append(entry);
-    }
-    report.append(citations);
+async function saveTaskPdf(title, text) {
+  const response = await fetch("/api/exports/pdf", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Library-Request": "1" },
+    body: JSON.stringify({ title, text }),
+  });
+  if (!response.ok) {
+    const error = await response.json();
+    throw new Error(error.error || "PDF를 저장하지 못했습니다.");
   }
-  const previousTitle = document.title;
-  document.title = title;
-  document.body.append(report);
-  window.addEventListener("afterprint", () => {
-    report.remove();
-    document.title = previousTitle;
-  }, { once: true });
-  window.print();
+  downloadFile(title + ".pdf", await response.blob());
 }
 
 function renderTaskResult(task, { answer, sources }, target = $("task-result")) {
   const title = taskTitles[task];
+  const text = taskExportText(answer, sources);
   const actions = node("div", "", "actions task-export");
   actions.append(
-    button("TXT 다운로드", () => saveTaskText(title, answer, sources)),
-    button("인쇄 / PDF 저장", () => printTaskResult(title, answer, sources)),
-    node("small", "PDF 파일로 받으려면 인쇄 창의 대상에서 ‘PDF로 저장’을 선택하세요.", "pdf-help"),
+    button("TXT 다운로드", () => downloadFile(title + ".txt", new Blob([
+      "\ufeff", [title, text].filter(Boolean).join("\n\n").replace(/\r?\n/g, "\r\n"), "\r\n",
+    ], { type: "text/plain;charset=utf-8" }))),
+    button("PDF 저장", attempt(() => saveTaskPdf(title, text))),
   );
   const report = node("article", "", "task-report");
   const heading = node("h3", title);
@@ -709,7 +720,19 @@ async function loadDetail(id, selected) {
   const selectedPassage = item.passages.find((passage) => passage.number === selected);
   if (item.task_result) {
     const report = node("div");
-    panel.replaceChildren(heading, report);
+    const removeResult = button("AI 결과 삭제", attempt(async () => {
+      if (!confirm("이 AI 결과를 삭제할까요? 원본 자료는 그대로 보관됩니다.")) return;
+      removeResult.disabled = true;
+      try {
+        await write("items/" + id, "DELETE");
+        switchView("library");
+        await refresh();
+      } finally {
+        removeResult.disabled = false;
+      }
+    }));
+    actions.append(removeResult);
+    panel.replaceChildren(heading, actions, report);
     renderTaskResult(item.task_result.task, item.task_result, report);
     const recommendation = recommendationCard(item);
     if (recommendation) panel.append(recommendation);
