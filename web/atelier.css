@@ -1,0 +1,197 @@
+/* Screen finishes for the walnut cabinet and its paper catalogue. */
+:root {
+  --ink:#282b26; --muted:#66675e; --accent:#304438; --deep:#23352b;
+  --paper:#fffdf7; --bg:#f5f2e9; --line:#d8d3c4; --line-strong:#b8b09e;
+  --tint:#eaece2; --mint:#dbe4d7; --focus:#94713e;
+  --walnut-photo:url("/assets/walnut.jpg");
+  --edge-shadow:0 2px 4px #392f2410,0 14px 36px -22px #30241955;
+}
+body,.workspace {background:var(--bg)}
+.shell>.icon-rail {
+  min-height:64px;padding:8px max(3vw,calc((100vw - 1256px)/2));gap:clamp(12px,3vw,46px);
+  background:#23332b;color:#f3eedf;border-bottom:2px solid #b29a6e;box-shadow:none;
+}
+.icon-rail .brand-mark {
+  display:flex;gap:9px;align-items:center;width:auto;background:none;box-shadow:none;
+  color:#fcf8ee;font-size:1.18rem;letter-spacing:-.04em;font-weight:650;
+}
+.brand-mark i {
+  display:block;width:24px;height:24px;border:1px solid #d1ba8a;border-radius:3px;
+  background:linear-gradient(#d1ba8a,#d1ba8a) center/100% 1px no-repeat,
+    radial-gradient(ellipse 3px 1.5px at 50% 26%,#d1ba8a 95%,transparent),
+    radial-gradient(ellipse 3px 1.5px at 50% 76%,#d1ba8a 95%,transparent);
+}
+.icon-rail .nav {background:transparent;color:#e0e3d9;font-weight:500;border-radius:5px}
+.icon-rail .nav.active {background:#415346;color:#fffaf0;box-shadow:inset 0 -2px #cab185}
+.icon-rail .nav:hover,#ai-settings:hover {background:#495b4d;color:white}
+#ai-settings {color:#efe5d1;border:1px solid #7a8372;background:transparent;border-radius:5px}
+.workspace>.content,.home-shell .content,.workspace>.content.edition-view {
+  width:100%;max-width:1320px;margin:0 auto;padding:clamp(24px,4vw,54px) clamp(16px,4vw,54px) 64px;
+}
+.workspace-head,.map-view .workspace-head {padding:0 0 18px;border-bottom:1px solid var(--line)}
+.workspace-head h1,.edition-view .workspace-head h1 {color:var(--ink);font-size:clamp(2rem,3.4vw,3.1rem);font-weight:610;letter-spacing:-.045em}
+.workspace-head .intro,.map-view .workspace-head .intro,.edition-view .workspace-head .intro {color:var(--muted);margin:6px 0 12px}
+#notice:empty {min-height:0;margin:0}
+#notice:not(:empty) {margin:12px 0}
+button,select,.button {border-radius:5px}
+button.primary,#search button,#detail-content .actions a,.drawer-guide button {
+  background:var(--deep);color:#fffdf5;border:1px solid var(--deep);border-radius:5px;
+}
+button.primary:hover,#search button:hover,#detail-content .actions a:hover,.drawer-guide button:hover {background:#445945;color:white}
+input[type="checkbox"] {accent-color:var(--accent)}
+
+/* A working drawer displayed on a lit cabinet plinth. */
+.home-shell #quick-capture {margin-top:20px;padding:0;background:var(--paper);border:1px solid var(--line);border-radius:10px;box-shadow:var(--edge-shadow)}
+.drawer-hero {
+  display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);
+  min-height:clamp(340px,33vw,426px);padding:32px clamp(20px,6vw,78px);gap:28px;
+  background:radial-gradient(ellipse at 70% 20%,#f7f1df,#e3dcc8 80%);
+}
+.drawer-hero::before {
+  inset:72% 0 0;border:0;border-radius:0;
+  background:linear-gradient(180deg,#251e1480,transparent 12%,#deb79124),var(--walnut-photo) center 62%/cover;
+}
+.drawer-copy {align-self:start;margin-block:auto;position:relative;z-index:1;padding-bottom:35px}
+.drawer-intro h2,.drawer-guide b {font-size:clamp(1.75rem,3.3vw,3.25rem);line-height:1.22;letter-spacing:-.055em}
+.drawer-intro p {margin:0 0 11px;font-size:.88rem;letter-spacing:.01em}
+.drawer-intro {display:flex;flex-direction:column-reverse}
+.drawer-guide small {margin:12px 0 18px;color:#544f43}
+.drawer-guide button {padding:9px 22px}
+.drawer-drop {width:min(100%,390px);height:clamp(230px,23vw,292px)}
+.drawer-lid {inset:8% 7% 28%;background:linear-gradient(170deg,#211711,#533623 80%);border:9px solid #67472f;box-shadow:inset 0 3px 8px #24180f,0 1px 0 #d8bc8e;border-radius:5px}
+.drawer-files {inset:18% 8% 24%;align-items:stretch}
+.drawer-file,.drawer-file:nth-child(odd) {color:#3c362a;border-color:#c5baa0;background:linear-gradient(145deg,#fff8e5,#dacdac);border-radius:3px;box-shadow:1px 3px 8px #251e1860}
+.drawer-file:nth-child(even) {background:linear-gradient(145deg,#dfdfca,#b3b8a3)}
+.drawer-front {
+  inset:57% 0 6%;background:linear-gradient(#b8915c18,#291c1c33),var(--walnut-photo) center 40%/cover;
+  border:1px solid #5f422e;border-radius:4px;box-shadow:inset 0 3px 0 #c4a279,inset 0 -3px 0 #402c20,0 20px 17px -12px #241910a8;
+}
+.drawer-front::before {content:"";position:absolute;inset:8px;border:1px solid #cba16a54;box-shadow:inset 0 0 0 1px #32231d55}
+.drawer-front span {position:absolute;left:37%;top:29%;margin:0;width:26%;height:22%;border-radius:3px 3px 45% 45%;background:linear-gradient(#6c5436,#d8c18c 15%,#b79859 38%,#8b6a3d 65%,#483925);box-shadow:0 4px 4px #24180fc4}
+.capture-tools {display:flex;align-items:center;flex-wrap:wrap;gap:9px;padding:16px clamp(14px,3vw,34px)}
+.home-shell .capture-tools #upload-consent-label {margin:0 auto 0 0}
+.home-shell .capture-tools :is(#write-note,#quick-text) {width:auto;margin:0}
+
+/* Book jackets sit on real wood ledges. Spines remain visible on image covers. */
+#search-tabs {display:inline-flex;align-items:center;gap:2px;background:#e7e5da;border-radius:7px;padding:3px}
+#search-tabs button {border:0;background:transparent;color:var(--muted);padding:6px 14px}
+#search-tabs [aria-pressed=true] {color:var(--deep);background:var(--paper);box-shadow:0 1px 4px #40372226}
+#search {max-width:850px;border:1px solid var(--line-strong);border-radius:7px;background:var(--paper);box-shadow:var(--edge-shadow)}
+.toolbar,#map .mapbar,.edition-view .processing-header {padding-block:15px;background:transparent}
+.edition-view .toolbar {padding-block:16px;border:0}
+.edition-view #results:not([hidden]),.edition-view #processing-list,#selection {
+  background:linear-gradient(100deg,#dad3bf,#f1eddf 17%,#f4efe1 71%,#ddd5c1);
+  border:1px solid #c5bcaa;border-radius:7px;box-shadow:inset 0 5px 14px #35261914,var(--edge-shadow);
+}
+.file-shelf::after {height:10px;background:linear-gradient(#ebd7b4 0 12%,transparent 17% 83%,#423127 100%),var(--walnut-photo) center 43%/cover;box-shadow:0 8px 12px -3px #45332265}
+.edition-view .shelf-cover,.edition-view .shelf-cover:last-child,#selection .shelf-cover {
+  aspect-ratio:1/1.09;border-radius:2px 4px 4px 2px;border-color:#342b2559;
+  box-shadow:inset 4px 0 0 #211b2140,inset 6px 0 0 #ffffff28,2px 5px 9px #34261949;
+}
+.shelf-cover::after {content:"";position:absolute;inset:5px auto 5px 6px;width:1px;background:#fff5;pointer-events:none}
+.edition-view .shelf-cover .type-badge,#selection .type-badge {border:0;background:#faf3de;color:#473c2f;border-radius:2px;letter-spacing:.04em;padding:3px 7px}
+.edition-view .shelf-cover .cover-copy {padding:8px 4px 1px;border-top-color:#d5c39a80}
+.edition-view .processing-row>.actions {margin-top:auto}
+.edition-view .processing-row .actions>* {padding:5px 8px}
+.processing-empty,.empty {background:var(--paper);color:var(--muted);padding:clamp(24px,5vw,58px);border-radius:5px}
+.pages button {min-height:36px}
+
+/* Reading, task and dialog surfaces use the same paper and margins. */
+.task-panel,#detail-page,dialog,.mapindex {
+  background:var(--paper);border:1px solid var(--line);border-radius:8px;box-shadow:var(--edge-shadow);
+}
+#tasks,#detail-page {margin-top:18px}
+.task-panel,.mapindex,#detail-page,dialog {padding:clamp(16px,2.5vw,30px)}
+.task-panel h2,.mapindex h2,.dialog-head h2 {color:var(--deep);letter-spacing:-.035em}
+#selection {padding:14px 12px 18px;border-bottom:6px solid #816348}
+#selection .shelf-cover {background:var(--cover-base);color:var(--cover-text)}
+#selection .cover-copy {background:color-mix(in srgb,var(--cover-base) 90%,transparent);border-top:1px solid #cbb78b85;color:inherit}
+#task-buttons button {padding:10px 20px;border:1px solid #a9b2a1;background:#eff1e8;color:var(--deep);font-weight:600}
+#task-buttons button:hover {background:#dfe6d7;border-color:#73836d}
+.task-report {margin-top:22px;padding-top:20px}
+#detail-page {width:min(100%,900px);justify-self:center;border-top:3px solid #a38c61}
+#detail-content .dialog-head {gap:16px;align-items:start}
+#detail-content .dialog-head h2 {overflow-wrap:anywhere}
+#detail-content>p,.task-answer {line-height:1.8;overflow-wrap:anywhere}
+#detail-content .actions {margin:16px 0}
+#detail-content h3 {margin:22px 0 8px}
+dialog {background:var(--paper);border-top:3px solid #ad976c;box-shadow:0 20px 80px #1e271e48}
+dialog::backdrop {background:#19241ed1}
+.dialog-head {padding-bottom:12px;border-bottom:1px solid var(--line)}
+dialog input:not([type=checkbox]),dialog textarea,#detail-content form :is(input:not([type=checkbox]),textarea),#task-extra {
+  min-width:0;width:100%;padding:9px 11px;border:1px solid #c7c3b5;border-radius:4px;background:#fffef9;color:var(--ink);
+}
+#picker label.picker-row {border-bottom:1px solid var(--line);padding:10px 4px}
+
+/* Observatory. On the dark dial, only data edges and their endpoints are bright. */
+#map {margin-top:14px;background:transparent;border:0;box-shadow:none;border-radius:0}
+#map .mapbar {padding:4px 0 14px;border:0}
+#map .mapbody {align-items:start;gap:16px}
+.mapcanvas,.mapcanvas:has(.orbit-scene) {
+  background:radial-gradient(ellipse at 45% 32%,#394d42,#25382f 59%,#1a2823);
+  border:3px solid #806c4e;border-radius:8px;box-shadow:inset 0 0 0 1px #c5ab79,var(--edge-shadow);
+}
+.mapcanvas .mapstage {height:clamp(370px,56vh,620px)}
+.mapcanvas::before {
+  content:"";position:absolute;pointer-events:none;left:50%;top:50%;width:min(76%,490px);
+  aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;opacity:.52;
+  background:repeating-conic-gradient(from -1deg,#d8c299 0 .35deg,transparent .45deg 5deg);
+  mask-image:radial-gradient(closest-side,transparent 85%,#000 85.4% 86%,transparent 86.6% 94%,#000 94.3% 99%,transparent 99.5%);
+}
+.mapcanvas:has(.orbit-scene)::before {display:none}
+.mapcanvas .graph-label,.mapcanvas .scene-label {
+  background:#23382ff2;color:#fcf5e5;border:1px solid #7f8974;box-shadow:0 2px 6px #11201666;
+  padding:4px 8px;border-radius:3px;line-height:1.35;font-size:.8rem;
+}
+.mapcanvas .scene-label span {color:#e0d4b5}
+.mapcanvas .scene-label:hover,.mapcanvas .scene-label[aria-pressed=true],.graph-node[aria-pressed=true] .graph-label {background:#414d3f;border-color:#ecd397;outline:1px solid #eed194}
+.graph-node:hover,.graph-node:focus-visible {background:transparent}
+.graph-flat line {stroke:#d1b37b;opacity:.68}
+.graph-flat line.map-linked {stroke:#fae6ad;opacity:1}
+.mapcanvas .map-legend,.mapcanvas:has(.orbit-scene) .map-legend,.mapstage .mapgroups {color:#efe6ce}
+.map-legend span:first-child::before {background:#dabe88}
+.mapstage .mapgroups {padding-top:70px}
+.mapindex h2 {font-size:1.12rem}
+.mapindex .map-row {background:transparent;border-radius:0}
+.mapindex .map-row:hover,.mapindex .map-row[aria-pressed=true] {background:#e9ecdf;outline:0}
+.mapfield .maphelp {color:var(--muted);background:var(--bg)}
+@media (max-width:760px) {
+  .shell>.icon-rail {min-height:54px;padding:7px 10px;gap:8px}
+  .icon-rail .brand-mark {font-size:1rem;gap:4px;margin:0}
+  .brand-mark i {width:18px;height:20px}
+  .icon-rail .nav,#ai-settings {font-size:.78rem;padding:7px 6px}
+  .rail-stack {gap:1px}
+  .drawer-hero {grid-template-columns:1fr;gap:0;text-align:left;padding:24px 22px 12px}
+  .drawer-copy {margin:0;padding:0}
+  .drawer-drop {width:min(85%,320px);height:200px}
+  .drawer-intro h2,.drawer-guide b {font-size:1.75rem}
+  .drawer-guide small {margin:6px 0 10px}
+  .drawer-hero::before {inset:78% 0 0}
+  .capture-tools {gap:8px}
+  .home-shell .capture-tools #upload-consent-label {flex-basis:100%}
+  .mapcanvas .mapstage {height:360px}
+  #task-buttons button {padding:8px 12px}
+}
+
+.edition-view #results:has(.search-no-matches):not([hidden]) {
+  background:var(--bg);border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;
+}
+.search-no-matches {background:transparent;border:0}
+
+#learning-home {grid-area:learning;display:grid;gap:12px;margin-top:16px}
+.home-shell .content {grid-template-areas:"heading" "notice" "toolbar" "results" "quick" "learning"}
+.learning-card {background:var(--paper);border:1px solid var(--line);border-left:3px solid #a38c61;border-radius:6px;padding:16px;margin-block:12px}
+.learning-card h3 {margin:0 0 5px;color:var(--deep)}
+.learning-card .learning-source {font-size:.88rem;color:var(--muted);overflow-wrap:anywhere}
+.learning-card .actions {align-items:center;margin-top:10px}
+
+.map-loading {position:absolute;inset:0;display:grid;place-items:center;padding:64px 12px 42px;color:#fcf5e5;pointer-events:none}
+#picker[open] {display:flex;flex-direction:column;overflow:hidden;max-height:calc(100dvh - 24px)}
+#picker > :not(#picker-list) {flex:none}
+#picker-list {min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain}
+#picker-complete {align-self:flex-end}
+.pdf-help {align-self:center}
+
+.search-evidence {padding:6px 4px;color:var(--ink);overflow-wrap:anywhere;font-size:.78rem}
+.search-evidence small {margin-top:4px}
+.graph-label small {color:inherit;font-size:.7rem}

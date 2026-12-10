@@ -1,0 +1,8 @@
+services:
+  library:
+    ports:
+      - "127.0.0.1:${LIBRARY_REMOTE_HOST_PORT:-8766}:8766"
+    environment:
+      LIBRARY_REMOTE_PORT: "8766"
+      LIBRARY_REMOTE_ORIGIN: "${LIBRARY_REMOTE_ORIGIN:?Set the exact Tailscale HTTPS origin}"
+      LIBRARY_REMOTE_USER: "${LIBRARY_REMOTE_USER:?Set the permitted Tailscale login}"

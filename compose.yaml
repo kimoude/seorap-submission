@@ -1,0 +1,28 @@
+name: personal-search
+services:
+  library:
+    build: .
+    ports:
+      - "127.0.0.1:${LIBRARY_HOST_PORT:-8765}:8765"
+    volumes:
+      - type: bind
+        source: ${LIBRARY_DATA_PATH:-./data}
+        target: /data
+      - chatgpt-session:/auth
+    environment:
+      TZ: Asia/Seoul
+      LIBRARY_PUBLIC_PORT: "${LIBRARY_HOST_PORT:-8765}"
+      LIBRARY_AUTH_DIR: /auth
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8765/api/health', timeout=3).close()"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 25s
+
+
+volumes:
+  chatgpt-session:

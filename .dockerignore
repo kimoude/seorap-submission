@@ -1,0 +1,8 @@
+data
+**/__pycache__
+tests
+web/vendor
+
+
+.runtime/
+drawer-image.tar
