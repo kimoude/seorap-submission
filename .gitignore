@@ -1,0 +1,16 @@
+/data/
+/.runtime/
+/auth/
+.env
+.env.*
+*.sqlite*
+*.db
+*.log
+*.tar
+*.zip
+*.pem
+*.key
+session.json
+__pycache__/
+*.pyc
+/web/vendor/
