@@ -190,7 +190,6 @@ dialog input:not([type=checkbox]),dialog textarea,#detail-content form :is(input
 #picker > :not(#picker-list) {flex:none}
 #picker-list {min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain}
 #picker-complete {align-self:flex-end}
-.pdf-help {align-self:center}
 
 .search-evidence {padding:6px 4px;color:var(--ink);overflow-wrap:anywhere;font-size:.78rem}
 .search-evidence small {margin-top:4px}

@@ -513,55 +513,46 @@ function citeLabel(source) {
   return `[${source.position}] ${source.title}${source.location ? " · " + source.location : ""}`;
 }
 
-function saveTaskText(title, answer, sources) {
+function taskExportText(answer, sources) {
   const readable = answer.replace(/^\s*#{1,6} +/gm, "")
     .replace(/\*\*([^*]+)\*\*|__([^_]+)__|`([^`]+)`/g, (_, bold, underline, code) => bold ?? underline ?? code);
   const references = sources.map((source) => citeLabel(source) + "\n" + source.text).join("\n\n");
-  const text = [title, readable.trim(), references && "참고 자료\n" + references].filter(Boolean).join("\n\n");
-  const url = URL.createObjectURL(new Blob(["\ufeff", text.replace(/\r?\n/g, "\r\n"), "\r\n"], {
-    type: "text/plain;charset=utf-8",
-  }));
+  return [readable.trim(), references && "참고 자료\n" + references].filter(Boolean).join("\n\n");
+}
+
+function downloadFile(filename, blob) {
+  const url = URL.createObjectURL(blob);
   const link = node("a");
   link.href = url;
-  link.download = title + ".txt";
+  link.download = filename;
   document.body.append(link);
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-function printTaskResult(title, answer, sources) {
-  document.getElementById("print-task-result")?.remove();
-  const report = node("article");
-  report.id = "print-task-result";
-  report.append(node("h1", title), formatTaskAnswer(answer));
-  if (sources.length) {
-    const citations = node("section", "", "print-sources");
-    citations.append(node("h2", "참고 자료"));
-    for (const source of sources) {
-      const entry = node("section", "", "print-source");
-      entry.append(node("h3", citeLabel(source)), node("p", source.text));
-      citations.append(entry);
-    }
-    report.append(citations);
+async function saveTaskPdf(title, text) {
+  const response = await fetch("/api/exports/pdf", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Library-Request": "1" },
+    body: JSON.stringify({ title, text }),
+  });
+  if (!response.ok) {
+    const error = await response.json();
+    throw new Error(error.error || "PDF를 저장하지 못했습니다.");
   }
-  const previousTitle = document.title;
-  document.title = title;
-  document.body.append(report);
-  window.addEventListener("afterprint", () => {
-    report.remove();
-    document.title = previousTitle;
-  }, { once: true });
-  window.print();
+  downloadFile(title + ".pdf", await response.blob());
 }
 
 function renderTaskResult(task, { answer, sources }, target = $("task-result")) {
   const title = taskTitles[task];
+  const text = taskExportText(answer, sources);
   const actions = node("div", "", "actions task-export");
   actions.append(
-    button("TXT 다운로드", () => saveTaskText(title, answer, sources)),
-    button("인쇄 / PDF 저장", () => printTaskResult(title, answer, sources)),
-    node("small", "PDF 파일로 받으려면 인쇄 창의 대상에서 ‘PDF로 저장’을 선택하세요.", "pdf-help"),
+    button("TXT 다운로드", () => downloadFile(title + ".txt", new Blob([
+      "\ufeff", [title, text].filter(Boolean).join("\n\n").replace(/\r?\n/g, "\r\n"), "\r\n",
+    ], { type: "text/plain;charset=utf-8" }))),
+    button("PDF 저장", attempt(() => saveTaskPdf(title, text))),
   );
   const report = node("article", "", "task-report");
   const heading = node("h3", title);

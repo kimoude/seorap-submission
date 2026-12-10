@@ -511,20 +511,6 @@ dialog input:not([type=checkbox]),dialog textarea{background:#fff;color:var(--in
 .task-reference-heading{margin:1.35em 0 .5em}
 .task-source{border-top:1px solid var(--line);padding:8px 0}
 .task-source summary{cursor:pointer}
-#print-task-result{display:none}
-@page{size:A4;margin:16mm 16mm 18mm}
-@media print{
-  body:has(>#print-task-result)>:not(#print-task-result){display:none!important}
-  body:has(>#print-task-result){background:white!important;color:#171717!important}
-  #print-task-result{display:block;color:#171717;background:#fff;font-size:11pt;overflow-wrap:anywhere}
-  #print-task-result h1{font-size:23pt;margin:0 0 12pt;padding-bottom:8pt;border-bottom:1pt solid #999}
-  #print-task-result .task-answer{max-width:none;font-size:11pt}
-  #print-task-result h2,#print-task-result h3,#print-task-result h4{break-after:avoid-page}
-  #print-task-result p,#print-task-result li{orphans:2;widows:2}
-  .print-sources{border-top:1pt solid #bbb;margin-top:16pt;padding-top:8pt}
-  .print-source h3{font-size:11pt;margin-bottom:2pt}
-  .print-source p{white-space:pre-wrap;font-size:10pt;margin:0 0 8pt}
-}
 
 /* Drawer cover, file index and cloud atlas */
 .icon-rail{background:#eef6fc;color:#132c48;border-bottom:1px solid #cadce9}
