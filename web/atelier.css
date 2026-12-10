@@ -195,3 +195,12 @@ dialog input:not([type=checkbox]),dialog textarea,#detail-content form :is(input
 .search-evidence {padding:6px 4px;color:var(--ink);overflow-wrap:anywhere;font-size:.78rem}
 .search-evidence small {margin-top:4px}
 .graph-label small {color:inherit;font-size:.7rem}
+
+.shelf-cover .cover-review {
+  position:absolute;left:10px;top:38px;padding:3px 8px;border-radius:4px;font-size:.78rem;
+  font-weight:750;color:#382511;background:#ffd795;box-shadow:0 2px 6px #24160e55;
+}
+
+.task-direct {margin-block:16px;align-items:end}
+.task-direct label {flex:1 1 260px}
+.task-direct textarea {resize:vertical}

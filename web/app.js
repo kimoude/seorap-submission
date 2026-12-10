@@ -1,4 +1,4 @@
-import { newestPage, cloudColor } from "/presentation.js";
+import { newestPage, cloudColor, reviewDue } from "/presentation.js";
 import { relationships, place, mountFlat } from "/graph.js";
 
 const $ = (id) => document.getElementById(id);
@@ -57,7 +57,8 @@ function processingGroup(item) {
   return "done";
 }
 function renderPages(key, items, render) {
-  const page = newestPage(items, listPages[key], key === "search" && Boolean(state.query));
+  const page = newestPage(items, listPages[key], key === "search" && Boolean(state.query),
+    key === "search" ? localDate() : "");
   listPages[key] = page.current;
   const nav = $(key + "-pages");
   nav.hidden = page.total <= 1;
@@ -135,11 +136,13 @@ function renderProcessing() {
 function recommendationCard(item) {
   const rec = item.recommendation;
   if (!rec || ["done", "hidden"].includes(rec.state)) return null;
+  if (rec.kind === "topic" && !rec.generated_by_ai) return null;
   const card = node("section", "", "learning-card");
   const actions = node("div", "", "actions");
   card.append(node("h3", "다음 학습"), node("p", item.title, "learning-source"),
     node("p", rec.state === "scheduled" ? "예약한 문제를 다시 풀어보세요." : rec.text), actions);
   if (rec.kind === "topic") {
+    if (rec.date) card.insertBefore(node("small", "추천 복습일 · " + rec.date), actions);
     const related = state.all.find((other) => other.id !== item.id && other.kind !== "AI 결과" &&
       rec.query.split(" ").every((term) => [other.title, other.summary, ...other.tags].join(" ").includes(term)));
     if (related) actions.append(button("관련 자료 열기", attempt(() => detail(related.id))));
@@ -172,14 +175,17 @@ function recommendationCard(item) {
   return card;
 }
 
+function localDate() {
+  const now = new Date();
+  return [now.getFullYear(), now.getMonth() + 1, now.getDate()]
+    .map((part) => String(part).padStart(2, "0")).join("-");
+}
+
 function renderLearningHome() {
   const panel = $("learning-home");
-  const now = new Date();
-  const date = [now.getFullYear(), now.getMonth() + 1, now.getDate()]
-    .map((part) => String(part).padStart(2, "0")).join("-");
-  const latest = state.all.find((item) => item.kind !== "AI 결과" && item.recommendation?.kind === "topic");
-  const due = state.all.filter((item) => item.recommendation?.state === "scheduled" &&
-    item.recommendation.date <= date);
+  const date = localDate();
+  const latest = state.all.find((item) => item.kind !== "AI 결과" && item.recommendation?.generated_by_ai);
+  const due = state.all.filter((item) => reviewDue(item, date));
   panel.replaceChildren(...[latest, ...due].filter(Boolean).map(recommendationCard).filter(Boolean));
   panel.hidden = state.view !== "home" || !panel.childElementCount;
 }
@@ -252,6 +258,7 @@ async function refresh() {
   }
 }
 function renderList() {
+  const today = localDate();
   $("rename-search-category").hidden = !state.category || state.category === "미분류";
   $("result-label").textContent = (state.query ? "검색 결과 " : "자료 ") + state.results.length + "건";
   updateSelectionAction();
@@ -283,6 +290,10 @@ function renderList() {
     const badge = node("span", item.kind, "type-badge");
     badge.dataset.kind = item.kind;
     card.append(badge, copy);
+    if (reviewDue(item, today)) {
+      card.append(node("span", "복습", "cover-review"));
+      card.setAttribute("aria-label", item.title + " · 복습해야 할 문제");
+    }
     row.append(check, card);
     if (state.query && (item.matched_terms?.length || item.excerpt)) {
       const evidence = node("div", "", "search-evidence");
@@ -454,6 +465,7 @@ const taskTitles = {
   key_points: "요점 정리",
   quiz: "문제 만들기",
   assignment: "과제 도움",
+  custom: "직접 요청",
 };
 
 function appendInline(element, text) {
@@ -663,6 +675,20 @@ function updateDetailStatus(item) {
   $("detail-processing-status").textContent = [item.name, item.category, active ? "처리 중" : status(item)].join(" · ");
   $("detail-processing-reason").textContent = active ? "" : item.reason || item.ai_reason || "";
   $("detail-retry").disabled = active;
+  const analyze = $("detail-analyze");
+  if (analyze) {
+    analyze.disabled = active;
+    analyze.hidden = Boolean(item.recommendation?.generated_by_ai);
+  }
+  const container = $("detail-learning");
+  if (container) {
+    const snapshot = JSON.stringify(item.recommendation || null);
+    if (container.dataset.recommendation !== snapshot) {
+      container.dataset.recommendation = snapshot;
+      const card = recommendationCard(item);
+      container.replaceChildren(...(card ? [card] : []));
+    }
+  }
 }
 
 async function loadDetail(id, selected) {
@@ -708,6 +734,23 @@ async function loadDetail(id, selected) {
   }));
   retry.id = "detail-retry";
   actions.append(retry);
+  if (item.status === "ready" && !item.recommendation?.generated_by_ai) {
+    const analyze = button("AI로 다음 학습 분석", attempt(async () => {
+      if (!state.external) { await showAI(); return; }
+      if (item.local_only && !confirm("이 자료의 본문을 ChatGPT에 보내 다음 학습 활동을 추천받을까요?")) return;
+      analyze.disabled = true;
+      try {
+        if (item.local_only) await write("items/" + id, "PATCH", { local_only: false });
+        await write("items/" + id + "/retry", "POST");
+        await refresh();
+      } catch (error) {
+        analyze.disabled = false;
+        throw error;
+      }
+    }));
+    analyze.id = "detail-analyze";
+    actions.append(analyze);
+  }
   actions.append(button("삭제", attempt(async () => {
     if (!confirm("원본과 메모를 영구 삭제하시겠습니까?")) return;
     await write("items/" + id, "DELETE"); switchView("library"); await refresh();
@@ -719,10 +762,11 @@ async function loadDetail(id, selected) {
   const reason = node("p");
   reason.id = "detail-processing-reason";
   panel.replaceChildren(heading, processingStatus, actions, reason);
-  updateDetailStatus(item);
   if (item.summary) panel.append(node("h3", item.ai_status === "external" ? "AI 요약" : "본문 발췌"), node("p", item.summary));
-  const recommendation = recommendationCard(item);
-  if (recommendation) panel.append(recommendation);
+  const learning = node("div");
+  learning.id = "detail-learning";
+  panel.append(learning);
+  updateDetailStatus(item);
   const form = node("form");
   for (const [key, label, value] of [
     ["title", "제목", item.title], ["category", "카테고리", item.category],
@@ -947,6 +991,11 @@ function openPicker(task = null) {
 
 async function startTask(task, request = { task, ids: [...state.selection], extra: $("task-extra").value.trim() }) {
   if (state.taskRunning) return;
+  if (task === "custom" && !request.extra.trim()) {
+    $("task-status").textContent = "AI에 요청할 내용을 입력하세요.";
+    $("task-extra").focus();
+    return;
+  }
   if (!request.ids.length) {
     openPicker(task);
     return;
@@ -1147,7 +1196,14 @@ attempt(async () => {
     history.replaceState(history.state, "", location.pathname + location.hash);
     await showAI(callback === "failed" ? "로그인을 완료하지 못했습니다. 다시 시도하세요." : "");
   }
+  let currentDate = localDate();
   setInterval(() => {
+    const date = localDate();
+    if (date !== currentDate) {
+      currentDate = date;
+      if (state.view === "library") { listPages.search = 1; renderList(); }
+      if (state.view === "home") renderLearningHome();
+    }
     if (!document.querySelector("dialog[open]") && (state.view === "processing" || state.view === "map" || $("detail-retry")?.disabled && state.view === "detail" || state.all.some((item) => processingGroup(item) === "active"))) attempt(refresh)();
   }, 900);
 })();

@@ -13,9 +13,16 @@ from uuid import uuid4
 AI_TASKS = {
     "key_points": "핵심 주장, 주요 사실, 결론을 요약해 주세요.",
     "quiz": "복습 문제를 만들고 정답과 해설을 별도 구역에 적어 주세요.",
-    "assignment": "과제 개요, 작성 순서와 추가 확인 사항을 제안해 주세요.",
+    "assignment": "자료에 나온 개념과 사례로 과제를 어떻게 진행할지 단계별로 설명하세요. 각 단계에서 무엇을 작성하고, 어떤 근거를 인용하며, 무엇을 비교할지 구체적으로 제시하세요.",
+    "custom": "사용자의 직접 요청을 선택한 자료에 적용하세요.",
 }
 
+NEXT_ACTIVITY = (
+    "답변 끝에 '## 다음 학습 활동'을 추가하세요. 앞에서 실제로 설명한 고유 개념, 공식, 사례나 오류를 하나 골라 "
+    "왜 다음에 다뤄야 하는지, 어느 자료 [번호]의 어떤 부분을 기준으로 무엇을 하고, "
+    "무엇을 설명하거나 만들어야 완료인지, 언제 복습할지 적으세요. 과제라면 우선 검토할 주장·조건·근거를 명시하세요. "
+    "자료가 부족하면 빠진 정보를 구체적으로 명시하세요. 단순히 '핵심 개념을 골라 보세요'라고 쓰지 마세요."
+)
 
 class NotFound(KeyError):
     """The requested material does not exist."""
@@ -197,6 +204,8 @@ class Library:
             raise ValueError("서로 다른 자료를 1~6개 선택하세요.")
         if not isinstance(extra, str) or len(extra) > 300:
             raise ValueError("추가 요청은 300자까지 입력할 수 있습니다.")
+        if task == "custom" and not extra.strip():
+            raise ValueError("AI에 요청할 내용을 입력하세요.")
         if job_id is not None:
             from uuid import UUID
             try:
@@ -224,7 +233,7 @@ class Library:
             text = "\n\n".join(f'{p["location"]} · {p["text"]}' for p in passages[:20])[:4500]
             sources.append(dict(passages[0], id=item["id"], title=item["title"],
                                 position=index, model_text=text))
-        question = AI_TASKS[task] + ("\n추가 요청: " + extra if extra else "")
+        question = AI_TASKS[task] + ("\n사용자 요청: " + extra if extra else "") + "\n" + NEXT_ACTIVITY
         answer = provider.answer(question, sources)
         for source in sources:
             source.pop("model_text")
@@ -250,7 +259,7 @@ class Library:
                     for source in result["sources"])):
             raise ValueError("보관할 AI 결과 형식을 확인하세요.")
         result = {key: result[key] for key in ("task", "answer", "sources")}
-        titles = {"key_points": "요점 정리", "quiz": "문제 만들기", "assignment": "과제 도움"}
+        titles = {"key_points": "요점 정리", "quiz": "문제 만들기", "assignment": "과제 도움", "custom": "직접 요청"}
         title = titles[result["task"]]
         if result["sources"]:
             title += " · " + result["sources"][0]["title"][:140]

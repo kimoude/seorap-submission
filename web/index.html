@@ -70,7 +70,10 @@
 <button type="button" data-task="quiz">문제 만들기</button>
 <button type="button" data-task="assignment">과제 도움</button>
 </div>
-<details><summary>추가 요청</summary><label>추가 요청 <input id="task-extra" maxlength="300"></label></details>
+<div class="actions task-direct">
+<label for="task-extra">직접 요청 <textarea id="task-extra" rows="2" maxlength="300" placeholder="예: 이 자료의 두 사례를 표로 비교해 줘"></textarea></label>
+<button type="button" data-task="custom">요청 보내기</button>
+</div>
 <button id="task-settings" type="button" hidden>구독 AI 설정 열기</button>
 <p id="task-status" role="status"></p>
 <button id="task-retry" type="button" hidden>같은 작업 다시 시도</button>

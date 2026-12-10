@@ -1,5 +1,15 @@
-export function newestPage(items, requestedPage, preserveOrder = false) {
-  const ordered = preserveOrder ? items : [...items].sort((a, b) => {
+export function reviewDue(item, today) {
+  const rec = item.recommendation;
+  return rec?.kind === "review" && rec.state === "scheduled" && Boolean(rec.date) && rec.date <= today;
+}
+
+export function newestPage(items, requestedPage, preserveOrder = false, reviewDate = "") {
+  const ordered = [...items].sort((a, b) => {
+    if (reviewDate) {
+      const reviewPriority = Number(reviewDue(b, reviewDate)) - Number(reviewDue(a, reviewDate));
+      if (reviewPriority) return reviewPriority;
+    }
+    if (preserveOrder) return 0;
     const difference = Date.parse(b.created) - Date.parse(a.created);
     return difference || b.id.localeCompare(a.id);
   });

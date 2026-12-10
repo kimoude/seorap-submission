@@ -113,7 +113,7 @@ class Documents:
             return paragraphs(text, "줄")
         if suffix in {".docx", ".hwpx", ".pptx", ".xlsx"}:
             return self.office(suffix, content)
-        if suffix in {".pdf", ".png", ".jpeg", ".jpg", ".webp", ".tiff", ".bmp", ".gif"}:
+        if suffix in {".hwp", ".pdf", ".png", ".jpeg", ".jpg", ".webp", ".tiff", ".bmp", ".gif"}:
             return self.media(suffix, content)
         raise ValueError("이 파일 형식의 본문 추출을 지원하지 않습니다. 지원 형식으로 변환해 추가하세요.")
 
@@ -185,11 +185,15 @@ class Documents:
                 details = (error.stderr or b"").lower()
                 if suffix == ".pdf" and (b"password" in details or b"encrypted" in details):
                     raise ValueError("암호가 걸린 PDF입니다. 암호가 해제된 파일을 추가하세요.") from error
+                if suffix == ".hwp":
+                    raise ValueError("HWP 5.x 본문을 읽지 못했습니다. 암호, 문서 손상 또는 구형 형식 여부를 확인하세요.") from error
                 raise ValueError("본문 추출 도구가 파일을 읽지 못했습니다. 원본 파일을 확인하세요.") from error
 
         with TemporaryDirectory() as temp:
             source = Path(temp, "source" + suffix)
             source.write_bytes(content)
+            if suffix == ".hwp":
+                return paragraphs(call(["hwp5txt", str(source)]), "줄")
             if suffix != ".pdf":
                 return paragraphs(call(["tesseract", str(source), "stdout", "-l", "kor+eng"]), "OCR 줄")
             output = []

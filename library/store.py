@@ -47,6 +47,22 @@ class SQLiteLibrary:
                     self._save(db, item)
                     self._index(db, item)
                 db.execute("PRAGMA user_version=1")
+            if db.execute("PRAGMA user_version").fetchone()[0] < 2:
+                for row in db.execute("SELECT data FROM items WHERE json_extract(data, '$.status') = 'ready'"):
+                    item = json.loads(row["data"])
+                    current = item.get("recommendation")
+                    if current:
+                        if current["kind"] == "topic" and "date" not in current:
+                            task_result = item.get("task_result") or {}
+                            updated = recommend(item, task_result.get("task"), task_result.get("sources", []))
+                            if updated:
+                                current["date"] = updated["date"]
+                                self._save(db, item)
+                        continue
+                    task_result = item.get("task_result") or {}
+                    item["recommendation"] = recommend(item, task_result.get("task"), task_result.get("sources", []))
+                    self._save(db, item)
+                db.execute("PRAGMA user_version=2")
 
     @staticmethod
     def _category_name(value):

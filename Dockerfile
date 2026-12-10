@@ -3,7 +3,7 @@ WORKDIR /assets
 RUN npm install --no-audit --no-fund --ignore-scripts three@0.170.0
 
 FROM python:3.13-slim-bookworm
-RUN apt-get update && apt-get install -y --no-install-recommends poppler-utils tesseract-ocr tesseract-ocr-eng tesseract-ocr-kor tzdata && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends poppler-utils tesseract-ocr tesseract-ocr-eng tesseract-ocr-kor tzdata xsltproc && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY library/ library/
 COPY web/ web/
