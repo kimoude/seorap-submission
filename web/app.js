@@ -1,4 +1,4 @@
-import { newestPage, cloudColor, reviewDue } from "/presentation.js";
+import { newestPage, cloudColor, shelfColumns, shelfRows, reviewDue } from "/presentation.js";
 import { relationships, place, mountFlat } from "/graph.js";
 
 const $ = (id) => document.getElementById(id);
@@ -87,15 +87,33 @@ function styleCover(cover, item) {
   cover.append(artwork);
 }
 
-function fileShelves(rows) {
-  const shelves = [];
-  for (let index = 0; index < rows.length; index += 5) {
+const shelfWidths = new WeakMap();
+
+function fileShelves(rows, container) {
+  const columns = shelfWidths.get(container) ?? 5;
+  return shelfRows(rows, columns).map((entries) => {
     const shelf = node("div", "", "file-shelf");
-    shelf.append(...rows.slice(index, index + 5));
-    shelves.push(shelf);
-  }
-  return shelves;
+    shelf.append(...entries);
+    return shelf;
+  });
 }
+
+const shelfObserver = new ResizeObserver((entries) => {
+  for (const { target, contentRect } of entries) {
+    if (!contentRect.width) continue;
+    const columns = shelfColumns(contentRect.width);
+    if (shelfWidths.get(target) === columns) continue;
+    shelfWidths.set(target, columns);
+    target.style.setProperty("--shelf-columns", columns);
+    const rows = [...target.querySelectorAll(":scope > .file-shelf > *")];
+    if (rows.length) {
+      const focused = target.contains(document.activeElement) ? document.activeElement : null;
+      target.replaceChildren(...fileShelves(rows, target));
+      focused?.focus({ preventScroll: true });
+    }
+  }
+});
+for (const id of ["results", "processing-list"]) shelfObserver.observe($(id));
 
 function renderProcessing() {
   const items = state.all.filter((item) => processingGroup(item) === "attention");
@@ -130,7 +148,7 @@ function renderProcessing() {
     row.append(info, progress, actions);
     return row;
   });
-  $("processing-list").replaceChildren(...(rows.length ? fileShelves(rows) : [node("p", "확인이 필요한 자료가 없습니다.", "processing-empty")]));
+  $("processing-list").replaceChildren(...(rows.length ? fileShelves(rows, $("processing-list")) : [node("p", "확인이 필요한 자료가 없습니다.", "processing-empty")]));
 }
 
 function recommendationCard(item) {
@@ -309,7 +327,7 @@ function renderList() {
     }
     return row;
   });
-  $("results").replaceChildren(...fileShelves(covers));
+  $("results").replaceChildren(...fileShelves(covers, $("results")));
 }
 const views = ["home", "library", "tasks", "map", "processing"];
 const headings = {
@@ -436,12 +454,14 @@ function renderTasks() {
     const cover = button("", attempt(() => detail(item.id)), "shelf-cover");
     styleCover(cover, item);
     cover.append(node("span", item.kind, "type-badge"), node("strong", item.title, "cover-copy"));
+    cover.title = item.title;
     row.append(cover);
+    const status = node("div", "", "selection-status");
     if (item.status !== "ready") {
-      row.append(node("small", "사용할 본문이 아직 없습니다."));
+      status.append(node("small", "사용할 본문이 아직 없습니다."));
     }
     if (item.local_only) {
-      row.append(node("small", "외부 AI 처리 허용이 필요합니다."),
+      status.append(node("small", "외부 AI 처리 허용이 필요합니다."),
         button("이 자료 허용", attempt(async () => {
           if (!confirm("선택한 자료의 본문을 ChatGPT에 보내 처리하도록 허용할까요?")) return;
           await write("items/" + item.id, "PATCH", { local_only: false });
@@ -452,7 +472,7 @@ function renderTasks() {
       state.selection.delete(item.id);
       updateSelectionAction();
       renderTasks();
-    }));
+    }, "selection-remove"), status);
     return row;
   }));
   $("task-settings").hidden = state.external;

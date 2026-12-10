@@ -85,9 +85,10 @@ input[type="checkbox"] {accent-color:var(--accent)}
 }
 .file-shelf::after {height:10px;background:linear-gradient(#ebd7b4 0 12%,transparent 17% 83%,#423127 100%),var(--walnut-photo) center 43%/cover;box-shadow:0 8px 12px -3px #45332265}
 .edition-view .shelf-cover,.edition-view .shelf-cover:last-child,#selection .shelf-cover {
-  aspect-ratio:1/1.09;border-radius:2px 4px 4px 2px;border-color:#342b2559;
+  border-radius:2px 4px 4px 2px;border-color:#342b2559;
   box-shadow:inset 4px 0 0 #211b2140,inset 6px 0 0 #ffffff28,2px 5px 9px #34261949;
 }
+.edition-view .shelf-cover,.edition-view .shelf-cover:last-child {aspect-ratio:1/1.09}
 .shelf-cover::after {content:"";position:absolute;inset:5px auto 5px 6px;width:1px;background:#fff5;pointer-events:none}
 .edition-view .shelf-cover .type-badge,#selection .type-badge {border:0;background:#faf3de;color:#473c2f;border-radius:2px;letter-spacing:.04em;padding:3px 7px}
 .edition-view .shelf-cover .cover-copy {padding:8px 4px 1px;border-top-color:#d5c39a80}

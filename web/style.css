@@ -668,13 +668,12 @@ dialog input:not([type=checkbox]),dialog textarea{background:#fff;color:var(--in
 .edition-view .processing-row .shelf-cover small{color:inherit}
 .edition-view .processing-row .shelf-cover strong{background:color-mix(in srgb,var(--cover-base) 88%,transparent);padding:4px;border-radius:3px}
 .edition-view .processing-header{padding:8px 0 12px}
-@media(max-width:760px){.file-shelf{--shelf-columns:3}.edition-view .shelf-cover,.edition-view .shelf-cover:last-child{min-height:112px}}
-@media(max-width:400px){.file-shelf{--shelf-columns:2}}
+@media(max-width:760px){.edition-view .shelf-cover,.edition-view .shelf-cover:last-child{min-height:112px}}
 @media(prefers-reduced-motion:reduce){.edition-view .shelf-cover{transition:none}}
 
 /* Gallery light and printed jackets */
 .edition-view #results:not([hidden]),.edition-view #processing-list{background:radial-gradient(ellipse at 54% 45%,#fffdfa,#e9e7e3 68%,#d8d6d2);padding:clamp(22px,4vw,60px);gap:clamp(26px,4vw,52px);border-color:#dcd9d4;border-radius:9px}
-.file-shelf{gap:clamp(9px,1.6vw,26px)}
+.file-shelf{gap:12px}
 .file-shelf::after{height:9px;background:linear-gradient(#fff 0 48%,#e9e8e6 50%,#c1bfba);box-shadow:0 7px 9px #3e38344d,0 17px 22px #3e383428}
 .edition-view .shelf-cover,.edition-view .shelf-cover:last-child{aspect-ratio: .93;border-radius:1px 2px 2px 1px}
 .shelf-cover[data-print="0"] .cover-art{mask-image:none;background:repeating-radial-gradient(ellipse at 112% 6%,transparent 0 9px,var(--file-color) 10px 12px,transparent 13px 20px)}
@@ -695,13 +694,15 @@ dialog input:not([type=checkbox]),dialog textarea{background:#fff;color:var(--in
 .tools,.mapbar{align-items:center;gap:8px;flex-wrap:wrap}
 .mapbar{flex-direction:row;justify-content:space-between}
 .edition-view .shelf-cover h3,.edition-view .shelf-cover strong{word-break:keep-all;overflow-wrap:anywhere;text-align:left}
-#selection{display:grid;grid-template-columns:repeat(6,minmax(106px,1fr));gap:12px;overflow-x:auto;padding:8px 7px 14px;margin:12px 0;background:#e9e7e3;border-bottom:5px solid #fff;box-shadow:0 6px 8px #29252026}
+#selection{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,144px),1fr));gap:12px;padding:8px 7px 14px;margin:12px 0;background:#e9e7e3;border-bottom:5px solid #fff;box-shadow:0 6px 8px #29252026}
 #selection:empty{display:none}
 #selection .task-selection-row{display:flex;min-width:0;flex-direction:column;align-items:stretch;gap:6px;margin:0;padding:0;border:0}
-#selection .shelf-cover{aspect-ratio:4/5;display:flex;flex-direction:column;justify-content:space-between;color:#fff;background:#283442;position:relative;isolation:isolate;overflow:hidden;border-radius:2px 6px 6px 2px;text-align:left;box-shadow:2px 4px 8px #2225}
-#selection .cover-copy{background:#283442;padding:6px;overflow-wrap:anywhere}
+#selection .shelf-cover{flex:none;width:100%;min-width:0;min-height:0;aspect-ratio:1/1.09;display:flex;flex-direction:column;justify-content:space-between;color:#fff;background:#283442;position:relative;isolation:isolate;overflow:hidden;border-radius:2px 6px 6px 2px;text-align:left;box-shadow:2px 4px 8px #2225}
+#selection .cover-copy{background:#283442;padding:6px;word-break:keep-all;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 #selection .type-badge{align-self:flex-start}
-#selection .task-selection-row>button:not(.shelf-cover){min-height:32px}
+#selection .selection-status{display:grid;gap:6px;overflow-wrap:anywhere}
+#selection .selection-status:empty{display:none}
+#selection .selection-remove,#selection .selection-status button{min-height:36px}
 
 /* Shared cabinet finish: walnut frame, brass fittings and paper work surfaces. */
 @media screen {
